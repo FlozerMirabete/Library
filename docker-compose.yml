@@ -1,0 +1,26 @@
+# Local run: docker compose up --build   (needs a .env file, see .env.example)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: library
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U library"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://library:${DB_PASSWORD}@db:5432/library
+      DATABASE_SSL: "false"
+    ports: ["3007:3007"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
