@@ -19,7 +19,7 @@ async function insert(db, v) {
 }
 async function setPayment(db, id, status) {
   const r = await db.query(
-    "UPDATE penalties SET payment_status = $2, paid_at = CASE WHEN $2 = 'PAID' THEN now() ELSE NULL END WHERE id = $1 RETURNING *",
+    "UPDATE penalties SET payment_status = $2::varchar, paid_at = CASE WHEN $2::varchar = 'PAID' THEN now() ELSE NULL END WHERE id = $1 RETURNING *",
     [id, status]
   );
   return map(r.rows[0]);
