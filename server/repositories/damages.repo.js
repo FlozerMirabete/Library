@@ -19,6 +19,6 @@ async function insert(db, v) {
   return map(r.rows[0]);
 }
 const setStatus = (db, id, status) =>
-  db.query('UPDATE book_damages SET status = $2, resolved_at = CASE WHEN $2 = \'RESOLVED\' THEN now() ELSE NULL END WHERE id = $1', [id, status]);
+   db.query("UPDATE book_damages SET status = $2::varchar, resolved_at = CASE WHEN $2::varchar = 'RESOLVED' THEN now() ELSE NULL END WHERE id = $1", [id, status]);
 
 module.exports = { list, findOpen, insert, setStatus };
